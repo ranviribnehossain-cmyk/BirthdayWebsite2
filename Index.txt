@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday | A Journey for You</title>
+    <!-- Modern Fonts & Libraries -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            /* 2026 Color Palette (OKLCH for better gradients) */
+            --bg-deep: oklch(15% 0.02 250);
+            --accent-glow: oklch(70% 0.15 320);
+            --text-main: oklch(98% 0.01 250);
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --bento-radius: 24px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow: hidden; /* Controlled by JS during journey */
+            cursor: crosshair;
+        }
+
+        /* --- Generative Background --- */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            filter: blur(2px);
+        }
+
+        /* --- Step-Based Navigation --- */
+        .step {
+            height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            visibility: hidden;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .step.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* --- Typography --- */
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 800;
+            line-height: 1.1;
+            background: linear-gradient(135deg, #fff 0%, var(--accent-glow) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        p.lead {
+            font-size: 1.2rem;
+            opacity: 0.7;
+            max-width: 600px;
+        }
+
+        /* --- Bento Grid Section --- */
+        .bento-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(2, 200px);
+            gap: 1.5rem;
+            width: 100%;
+            max-width: 1100px;
+            margin-top: 2rem;
+        }
+
+        .bento-item {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--bento-radius);
+            backdrop-filter: blur(12px);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), border 0.3s;
+        }
+
+        .bento-item:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: var(--accent-glow);
+        }
+
+        .grid-1 { grid-column: span 2; }
+        .grid-2 { grid-column: span 1; }
+        .grid-3 { grid-column: span 1; }
+        .grid-4 { grid-column: span 1; }
+        .grid-5 { grid-column: span 3; }
+
+        /* --- Interactive UI Elements --- */
+        .btn-next {
+            margin-top: 3rem;
+            padding: 1rem 2.5rem;
+            border-radius: 100px;
+            border: none;
+            background: var(--text-main);
+            color: var(--bg-deep);
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-next:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(255,255,255,0.3);
+        }
+
+        .heart-unlock {
+            font-size: 5rem;
+            cursor: pointer;
+            filter: drop-shadow(0 0 20px rgba(255,0,0,0.2));
+            transition: 0.5s;
+        }
+
+        .heart-unlock:hover {
+            transform: scale(1.2);
+            filter: drop-shadow(0 0 40px var(--accent-glow));
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .bento-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto;
+                height: 60vh;
+                overflow-y: auto;
+            }
+            .grid-1, .grid-2, .grid-3, .grid-4, .grid-5 { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Step 1: The Intro -->
+    <section class="step active" id="step-1">
+        <h1 class="reveal-text">Hello, Someone Special.</h1>
+        <p class="lead reveal-text">The world became a little brighter on this day.</p>
+        <button class="btn-next" onclick="nextStep(2)">Begin the Journey</button>
+    </section>
+
+    <!-- Step 2: The Bento Memories -->
+    <section class="step" id="step-2">
+        <h1>Why You're Amazing</h1>
+        <div class="bento-container">
+            <div class="bento-item grid-1">
+                <h3>The Kindness</h3>
+                <p>How you always know exactly what to say.</p>
+            </div>
+            <div class="bento-item grid-2">
+                <h3>The Laugh</h3>
+                <p>Music to my ears.</p>
+            </div>
+            <div class="bento-item grid-3">
+                <h3>The Spirit</h3>
+                <p>Unstoppable & bold.</p>
+            </div>
+            <div class="bento-item grid-4">
+                <h3>The Smile</h3>
+                <p>Better than any sunrise.</p>
+            </div>
+            <div class="bento-item grid-5">
+                <h3>The Heart</h3>
+                <p>Pure gold, through and through. You make every day feel like a celebration just by being in it.</p>
+            </div>
+        </div>
+        <button class="btn-next" onclick="nextStep(3)">Next</button>
+    </section>
+
+    <!-- Step 3: The Big Reveal -->
+    <section class="step" id="step-3">
+        <h1 style="font-size: 1.5rem; opacity: 0.6; margin-bottom: 2rem;">One Last Thing...</h1>
+        <div class="heart-unlock" onclick="finalSurprise()">✨🎁✨</div>
+        <p id="final-wish" style="margin-top: 2rem; font-size: 2rem; font-weight: 700; display: none;">
+            Happy Birthday, [Name]! ❤️
+        </p>
+    </section>
+
+    <script>
+        // --- 1. Generative Particle Background ---
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function initCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2;
+                this.speedX = (Math.random() - 0.5) * 0.5;
+                this.speedY = (Math.random() - 0.5) * 0.5;
+                this.opacity = Math.random();
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x > canvas.width) this.x = 0;
+                if (this.y > canvas.height) this.y = 0;
+            }
+            draw() {
+                ctx.fillStyle = `rgba(255, 255,
